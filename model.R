@@ -2,11 +2,6 @@ library(data.table)
 
 # Data de toutes variables en jeu
 variables <- readRDS("./data/variables.rds")
-variables <- as.data.table(variables)
-
-# Transformation logarithmique des montants d'argent
-variables[, `:=`("log_budget" = log(budget),
-                 "log_revenue" = log(revenue))]
 
 # --- IA : Claude a été utilisé pour proposer ce bloc ---
 # Utilisation : générer le modèle et lister les coefficients
@@ -45,3 +40,5 @@ summary(model)
 # La théorie est principalement dans le cours 7
 
 plot(model)
+
+# Il reste à choisir le modèle optimal (quelles variables enlever ou ajouter, etc.)

@@ -1,5 +1,6 @@
-## Traitement des données catégorielles
+## Traitement des données catégorielles ---
 library(data.table)
+library(lubridate)
 
 source("./categories_ind.R")
 
@@ -41,6 +42,19 @@ variables <- merge.data.frame(data_genres,
 variables <- merge.data.frame(variables,
                               data_langues,
                               by = caracteristiques)
+
+## Traitement des données quantitatives ---
+
+# Transformation logarithmique des montants d'argent
+variables <- as.data.table(variables)
+
+variables[, `:=`("log_budget" = log(budget),
+                 "log_revenue" = log(revenue))]
+
+# Ajout de la variable du nombre d'années de la sortie basé une date de référence
+debut_periode <- as.Date(range(variables$release_date)[1])
+
+variables[, "time_gap" := time_length(as.Date(release_date) - debut_periode, "years")]
 
 # Sauvegarder les variables regroupées nécessaires pour le modèle
 
