@@ -2,15 +2,40 @@ library("readr")
 library("dplyr")
 library("tidyr")
 
+## Avant de lancer le code, il faut télécharger le dataset manuellement car il
+## dépasse largement, même compressé, la limite de 100 Mo de GitHub
+## -> https://www.kaggle.com/datasets/asaniczka/tmdb-movies-dataset-2023-930k-movies/data
+
 data <- read.csv("data/TMDB_movie_dataset_v11.csv")
-## Filtrage des données du data set
 
-data_clean <- data %>% filter(if_all(where(is.numeric), ~ . != 0))
+## Nombre initial d'observations
+nrow(data)
 
-## Vérification de la distribution du revenue et du budget
-summary(data_clean$budget)
-summary(data_clean$revenue)
+## Vérification des doublons
 
+# Nombre de lignes identiques
+sum(duplicated(data))
+
+# Nombre d'identifiants dupliqués
+sum(duplicated(data$id))
+
+# Retrait des lignes identiques
+data <- distinct(data)
+
+# Vérification des identifiants encore dupliqués
+sum(duplicated(data$id))
+
+## Vérification des valeurs manquantes
+colSums(is.na(data))
+
+## Vérification des valeurs égales à zéro
+sapply(data[sapply(data, is.numeric)], function(x) {
+  sum(x == 0, na.rm = TRUE)
+})
+
+## Filtrage des données
+data_clean <- data %>%
+  filter(if_all(where(is.numeric), ~ . != 0))
 ## Il y a un revenue négatif, on enlève donc ceux avec un revenu négatif
 
 data_clean1 <- data_clean %>% filter(revenue >= 0)
@@ -57,3 +82,9 @@ nrow(data_clean4) - nrow(data_clean5)
 
 # Création du jeu de données à analyser
 films <- data_clean5
+
+# Nombre final d'observations
+nrow(films)
+
+# Nombre de variables
+ncol(films)
