@@ -2,6 +2,7 @@
 source("./model.R")
 library(ggplot2)
 library(dplyr)
+library(tidyr)
 
 # Graphiques générals de résidus
 plot(model)
@@ -107,5 +108,65 @@ ggplot(
         y = "Logarithme des revenus"
     ) +
     theme_minimal()
+
+# Séparer les genres de chaque film
+genres_long <- variables %>%
+    select(title, genres, log_revenue) %>%
+    separate_rows(genres, sep = ",\s") %>%
+    rename(genre = genres) %>%
+    filter(!is.na(genre), genre != "")
+
+# Conserver les genres ayant au moins 50 films
+genres_frequents <- genres_long %>%
+    count(genre) %>%
+    filter(n >= 50) %>%
+    pull(genre)
+genres_long <- genres_long %>%
+    filter(genre %in% genres_frequents)
+
+# Créer le graphique
+ggplot(genres_long, aes(
+    x = reorder(genre, log_revenue, median),
+    y = log_revenue
+)) +
+    geom_boxplot() +
+    labs(
+        title = "Revenus selon le genre des films",
+        x = "Genre",
+        y = "Logarithme des revenus"
+    ) +
+    theme_minimal() +
+    coord_flip()
+
+# Séparer les compagnies de production
+compagnies_long <- variables %>%
+    select(title, production_companies, log_revenue) %>%
+    separate_rows(production_companies, sep = ",\s") %>%
+    rename(compagnie = production_companies) %>%
+    filter(!is.na(compagnie), compagnie != "")
+
+# Identifier les 10 compagnies les plus fréquentes
+top_compagnies <- compagnies_long %>%
+    count(compagnie, sort = TRUE) %>%
+    slice_head(n = 10) %>%
+    pull(compagnie)
+
+# Conserver uniquement ces compagnies
+compagnies_long <- compagnies_long %>%
+    filter(compagnie %in% top_compagnies)
+
+# Créer le boxplot
+ggplot(compagnies_long, aes(
+    x = reorder(compagnie, log_revenue, median),
+    y = log_revenue
+)) +
+    geom_boxplot() +
+    labs(
+        title = "Revenus selon la compagnie",
+        x = "Compagnie de production",
+        y = "Logarithme des revenus"
+    ) +
+    theme_minimal() +
+    coord_flip()
 
 # --- Fin du bloc d'aide par l'IA ---
