@@ -169,4 +169,42 @@ ggplot(compagnies_long, aes(
     theme_minimal() +
     coord_flip()
 
+# Créer la matrice de corrélation des variables explicatives
+ggplot(cor_long, aes(Var1, Var2, fill = value)) +
+    geom_tile(
+        color = "white",
+        linewidth = 1.5,
+        width = 0.85,
+        height = 0.85
+    ) +
+    geom_text(
+        aes(label = sprintf("%.2f", value)),
+        size = 3.5
+    ) +
+    scale_fill_gradient2(
+        low = "#2166AC",
+        mid = "white",
+        high = "#B2182B",
+        midpoint = 0,
+        limits = c(-1, 1)
+    ) +
+    coord_fixed() +
+    labs(
+        title = "Matrice de corrélation des variables explicatives",
+        x = NULL,
+        y = NULL,
+        fill = "Corrélation"
+    ) +
+    theme_minimal() +
+    theme(
+        axis.text.x = element_text(
+            angle = 45, hjust = 1, size = 11
+        ),
+        axis.text.y = element_text(size = 11),
+        plot.title = element_text(size = 14, hjust = 0.5),
+        panel.grid = element_blank()
+    )
+
+
+
 # --- Fin du bloc d'aide par l'IA ---
