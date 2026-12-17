@@ -45,8 +45,8 @@ data_clean1 <- data_clean %>% filter(revenue >= 0)
 
 data_clean2 <- data_clean1 %>% filter(budget > 10)
 
-## Il y a plusieurs films que le budget = revenue, ce qui est encore une fois
-## une façon de marquer une donnée manquante
+## Retrait des films ayant un budget et un revenu identiques en raison
+## de leur fiabilité incertaine
 
 data_clean3 <- data_clean2 %>% filter(budget != revenue)
 
