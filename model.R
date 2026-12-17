@@ -21,12 +21,10 @@ names(frequence_langue)[which.max(frequence_langue)]
 
 # On exclu les colonnes qui ne sont pas des variables
 # On exclu aussi la classe de base des langues
-# Finalement, on enlève "Autres_genres" parce que toutes les indicatrices sont à "0",
-# donc il n'est pas possible d'avoir un coefficient attribué
 
 exclusions <- c("log_revenue", "revenue", "budget", "title", "release_date",
                 "original_language", "genres", "production_companies",
-                "English", "Autres_genres")
+                "vote_average", "vote_count", "popularity", "English")
 
 # Garder seulement les variables nécessaires
 predicteurs <- setdiff(names(variables), exclusions)
