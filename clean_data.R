@@ -26,7 +26,7 @@ data_clean2 <- data_clean1 %>% filter(budget > 10)
 data_clean3 <- data_clean2 %>% filter(budget != revenue)
 
 ## Il y a des films ayant un revenue anormalement plus élevé que leur budget
-## (d'ordre de 10 000 fois plus élevé), on les retire
+## (d'ordre de 100 000 fois plus élevé), on les retire
 
 data_clean4 <- data_clean3 %>% filter(revenue < budget * 1e5)
 
@@ -57,17 +57,3 @@ nrow(data_clean4) - nrow(data_clean5)
 
 # Création du jeu de données à analyser
 films <- data_clean5
-
-# Statistiques descriptives
-summary(films)
-
-# Corrélation des données (Commande inspiré de l'IA)
-
-cor(log(films$budget), log(films$revenue))
-
-## ANALYSE GRAPHIQUE
-
-# Nuage de point de notre jeu de données (Voir la relation avec un modèle
-# linéaire simple avec comme variable descriptive le budget)
-
-plot(log(films$budget), log(films$revenue))

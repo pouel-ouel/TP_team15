@@ -49,7 +49,10 @@ variables <- merge.data.frame(variables,
 variables <- as.data.table(variables)
 
 variables[, `:=`("log_budget" = log(budget),
-                 "log_revenue" = log(revenue))]
+                 "log_revenue" = log(revenue),
+                 "log_popularity" = log(popularity),
+                 "log_vote_count" = log(vote_count),
+                 "log_vote_average" = log(vote_average))]
 
 # Ajout de la variable du nombre d'années de la sortie basé une date de référence
 debut_periode <- as.Date(range(variables$release_date)[1])

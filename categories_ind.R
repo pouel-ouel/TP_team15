@@ -34,12 +34,14 @@ categories_ind <- function(categories, films, seuil = 0) {
     for(i in seq_along(group_categories)) {
 
         films[, group_categories[i] :=
-                  as.numeric(grepl(group_categories[i], films[[categories]]))]
+                  as.numeric(sapply(strsplit(films[[categories]], ", "),
+                                    function(x) group_categories[i] %in% x))]
 
     }
 
     films[, paste0("Autres_", categories) :=
-              as.numeric(strsplit(films[[categories]], ", ") %in% other_categories)]
+              as.numeric(sapply(strsplit(films[[categories]], ", "),
+                                function(x) any(x %in% other_categories)))]
 
 
     # Retour d'un data table avec les caractéristiques principales

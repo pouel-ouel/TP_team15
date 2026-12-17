@@ -7,16 +7,26 @@ variables <- readRDS("./data/variables.rds")
 # Utilisation : générer le modèle et lister les coefficients
 # Vérification : résultats vérifiés par l'équipe
 
-# Comme toutes les indicatrices de la colonne "Autres_genres" sont à 0, on l'enlève
+# On veut r - 1 modalités de variables indicatrices par catégorie
+# Or, ce concept est valide lorsque les données peuvent aller dans une seule modalité dans la catégorie
+# Ainsi, on choisit une classe de base seulement pour la langue d'origine, car il n'y a qu'une seule langue par film
+# La classe de base est celle avec la plus grande fréquence
 
-# Comme l'addition des indicatrices des colonnes de langues valent toujours 1,
-# on peut exprimer "Autres_original_language" comme 1 - la somme
-# des autres indicatrices, donc cette colonne n'ajoute aucune information,
-# c'est pourquoi on l'enlève du modèle
+# Classe de base pour la langue
+frequence_langue <- variables[, lapply(.SD, sum), .SDcols = 51:60]
+names(frequence_langue)[which.max(frequence_langue)]
+# On choisit donc le genre "English", qu'on exclu donc du modèle
+
+
+
+# On exclu les colonnes qui ne sont pas des variables
+# On exclu aussi la classe de base des langues
+# Finalement, on enlève "Autres_genres" parce que toutes les indicatrices sont à "0",
+# donc il n'est pas possible d'avoir un coefficient attribué
 
 exclusions <- c("log_revenue", "revenue", "budget", "title", "release_date",
                 "original_language", "genres", "production_companies",
-                "Autres_genres", "Autres_original_language")
+                "English", "Autres_genres")
 
 # Garder seulement les variables nécessaires
 predicteurs <- setdiff(names(variables), exclusions)
@@ -30,14 +40,6 @@ model  <- lm(formule, data = variables)
 summary(model)
 
 # --- Fin du bloc d'aide par l'IA ---
-
-## Regarder les 4 graphiques pour l'analyse et les commenter
-# 1. Linéarité et homoscédasticité (résidus en fonction des valeurs prédites)
-# 2. Normalité des résidus (quantiles normaux des résidus en fonction des valeurs prédites)
-# 3. Homoscédasticité (racine carrés de la valeur absolue des résidus en fonction des valeurs prédites)
-# 4. Résidus vs levier
-
-# La théorie est principalement dans le cours 7
 
 plot(model)
 
