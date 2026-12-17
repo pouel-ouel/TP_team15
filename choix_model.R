@@ -2,50 +2,81 @@ library(data.table)
 
 variables <- readRDS("./data/variables.rds")
 
-# 1. Définir les blocs de variables
-noms_compagnies <- names(variables)[31:50]
-noms_genres     <- names(variables)[12:30]
-noms_langues    <- setdiff(names(variables)[52:60], "English")
+# Backward elimination
 
-groupes <- list(
-    runtime    = "runtime",
-    genre      = noms_genres,
-    compagnie  = noms_compagnies,
-    langue     = noms_langues,
-    budget     = "log_budget",
-    popularity = "log_popularity",
-    vote_count = "log_vote_count",
-    vote_avg   = "log_vote_average"
-)
+backward_elimination <- function(position_of_each_x_vars, position_of_y, dataset, alpha=0.05) {
+    # Initialisation des variables X dans le modèle
+    current_predictors <- position_of_each_x_vars
+    current_predictors_names <- names(dataset)[position_of_each_x_vars]
 
-reponse <- "log_revenue"
-alpha   <- 0.05                      # niveau de confiance 95 %
+    # Nom de la variable Y et formula pour lm
+    response_var <- names(dataset)[position_of_y]
+    f<-as.formula(paste(response_var,"~."))
 
-# 2. Fonction pour construire et ajuster un modèle à partir des blocs retenus
-ajuster <- function(blocs) {
-    vars <- unlist(groupes[blocs])
-    rhs  <- if (length(vars) == 0) "1" else paste0("`", vars, "`", collapse = " + ")
-    lm(as.formula(paste0("`", reponse, "` ~ ", rhs)), data = variables)
+    # Itérer jusqu'à ce qu'il ne soit plus possible d'exclure de variables
+    while (length(current_predictors) > 0) {
+        # Fitter le modèle
+
+        current_model <- lm(f, data = dataset[,c(current_predictors,position_of_y), drop=FALSE])
+        model_summary <- summary(current_model)
+
+        # Trouver la pire variable (celle avec le plus grans p-value des tests t de Student)
+        p_values <- model_summary$coefficients[-1, 4]  # p-values (sauf pour beta0)
+        variables_names <- names(p_values)
+        max_p_value <- max(p_values)
+        max_p_value_variable_name <- variables_names[which.max(p_values)]
+
+        # Vérifier si le plus grand p-value est supérieur à alpha
+        if (max_p_value > alpha) {
+            # Retirer la pire variable du modèle
+            max_p_index <- which(current_predictors_names == max_p_value_variable_name)
+            current_predictors <- current_predictors[-max_p_index]
+            current_predictors_names <- current_predictors_names[-max_p_index]
+            cat("Retrait de la variable :", max_p_value_variable_name, " avec p-value: ",max_p_value,"\n")
+        } else {
+            break
+        }
+    }
+    # Retourner le modèle final
+    final_model <- lm(f, data = dataset[,c(current_predictors,position_of_y), drop=FALSE])
+    return(final_model)
 }
 
-retenus <- names(groupes)
-repeat {
-    complet <- ajuster(retenus)
-    pvals <- sapply(retenus, function(b) {
-        anova(ajuster(setdiff(retenus, b)), complet)$`Pr(>F)`[2]
-    })
-    print(round(pvals, 4))                 # pour voir ce qui se passe
-    if (anyNA(pvals)) stop("p-values NA : colinéarité dans un bloc")
+# Position des variables dans le jeu de données
+x <- c(6, 12:61, 63:66)
+y <- 62
+backward_elimination(x, y, as.data.frame(variables), 0.05)
 
-    pire <- names(which.max(pvals))
-    if (pvals[pire] > alpha) {
-        cat("Retrait de :", pire, "\n")
-        retenus <- setdiff(retenus, pire)
-    } else break
-    if (length(retenus) == 0) break
-}
+# Modèle complet
+exclusions <- c("log_revenue", "revenue", "budget", "title", "release_date",
+                "original_language", "genres", "production_companies",
+                "vote_average", "vote_count", "popularity", "English")
 
-# 4. Résultat
-modele_final <- ajuster(retenus)
-retenus
-summary(modele_final)
+# Garder seulement les variables nécessaires
+predicteurs <- setdiff(names(variables), exclusions)
+
+# Exprimer le modèle du logarithme du revenue en fonction des autres variables
+formule <- as.formula(paste("log_revenue ~",
+                            paste0("`", predicteurs, "`", collapse = " + ")))
+
+# Informations importantes du modèle
+model  <- lm(formule, data = variables)
+(summary_model <- summary(model))
+
+# Modèle final
+exclusions_finales <- c("log_revenue", "revenue", "budget", "title", "release_date",
+                        "original_language", "genres", "production_companies",
+                        "vote_average", "vote_count", "popularity", "English",
+                        "Mystery", "StuioCanal", "Autres_production_companies",
+                        "Horror", "`Canal+`")
+
+# Garder seulement les variables nécessaires
+predicteurs_finaux <- setdiff(names(variables), exclusions_finales)
+
+# Exprimer le modèle du logarithme du revenue en fonction des autres variables
+formule <- as.formula(paste("log_revenue ~",
+                            paste0("`", predicteurs_finaux, "`", collapse = " + ")))
+
+# Informations importantes du modèle
+model_final  <- lm(formule, data = variables)
+(summary_model_final <- summary(model_final))
