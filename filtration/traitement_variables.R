@@ -2,7 +2,7 @@
 library(data.table)
 library(lubridate)
 
-source("./categories_ind.R")
+source("./filtration/categories_ind.R")
 
 films <- readRDS("./data/films.rds")
 
@@ -12,6 +12,7 @@ data_genres <- categories_ind("genres", films, 50)
 
 ## Compagnie de production ---
 
+# Attention : cette ligne de code prend environ 10 minutes à rouler
 data_prod <- categories_ind("production_companies", films, 100)
 
 ## Langue originale ---
@@ -46,6 +47,7 @@ variables <- merge.data.frame(variables,
 ## Traitement des données quantitatives ---
 
 # Transformation logarithmique des montants d'argent
+
 variables <- as.data.table(variables)
 
 variables[, `:=`("log_budget" = log(budget),
@@ -55,6 +57,7 @@ variables[, `:=`("log_budget" = log(budget),
                  "log_vote_average" = log(vote_average))]
 
 # Ajout de la variable du nombre d'années de la sortie basé une date de référence
+
 debut_periode <- as.Date(range(variables$release_date)[1])
 
 variables[, "time_gap" := time_length(as.Date(release_date) - debut_periode, "years")]

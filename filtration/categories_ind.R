@@ -31,6 +31,10 @@ categories_ind <- function(categories, films, seuil = 0) {
 
     # Créer les colonnes des indicatrices pour chaque modalité de catégorie
 
+    # --- IA : Claude a été utilisé pour proposer ce bloc ---
+    # Utilisation : correction d'un erreur effectuée par un membre de l'équipe (l'essence du code est donc établie par l'équipe)
+    # Vérification : résultats vérifiés par l'équipe
+
     for(i in seq_along(group_categories)) {
 
         films[, group_categories[i] :=
@@ -43,6 +47,7 @@ categories_ind <- function(categories, films, seuil = 0) {
               as.numeric(sapply(strsplit(films[[categories]], ", "),
                                 function(x) any(x %in% other_categories)))]
 
+    # --- Fin du bloc d'aide par l'IA ---
 
     # Retour d'un data table avec les caractéristiques principales
     # ainsi que les indicatrices de la catégorie en argument

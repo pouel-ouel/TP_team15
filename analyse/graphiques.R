@@ -1,13 +1,13 @@
 # Documentation du code utilisé pour générer les graphiques utilisés pour le rapport
-source("./model.R")
+source("./analyse/model_complet.R")
 library(ggplot2)
 library(dplyr)
 library(tidyr)
 
-# Graphiques générals de résidus
-plot(model)
+# Graphiques généraux de résidus
+plot(model_1)
 
-# --- IA : Claude a été utilisé pour proposer ce bloc ---
+# --- IA : Chat GPT a été utilisé pour proposer ce bloc ---
 # Utilisation : générer les graphiques utiles à l'analyse
 # Vérification : résultats vérifiés par l'équipe
 
@@ -112,7 +112,7 @@ ggplot(
 # Séparer les genres de chaque film
 genres_long <- variables %>%
     select(title, genres, log_revenue) %>%
-    separate_rows(genres, sep = ",\s") %>%
+    separate_rows(genres, sep = ",\\s") %>%
     rename(genre = genres) %>%
     filter(!is.na(genre), genre != "")
 
@@ -141,7 +141,7 @@ ggplot(genres_long, aes(
 # Séparer les compagnies de production
 compagnies_long <- variables %>%
     select(title, production_companies, log_revenue) %>%
-    separate_rows(production_companies, sep = ",\s") %>%
+    separate_rows(production_companies, sep = ",\\s") %>%
     rename(compagnie = production_companies) %>%
     filter(!is.na(compagnie), compagnie != "")
 
@@ -170,6 +170,19 @@ ggplot(compagnies_long, aes(
     coord_flip()
 
 # Créer la matrice de corrélation des variables explicatives
+
+# Choisir les variables numériques à corréler
+vars_num <- variables %>%
+    select(log_budget, popularity, log_vote_count,
+           vote_average, runtime, time_gap)
+
+# Matrice de corrélation
+cor_mat <- cor(vars_num, use = "complete.obs")
+
+# Format long pour ggplot
+cor_long <- as.data.frame(as.table(cor_mat))
+names(cor_long) <- c("Var1", "Var2", "value")
+
 ggplot(cor_long, aes(Var1, Var2, fill = value)) +
     geom_tile(
         color = "white",
@@ -205,6 +218,17 @@ ggplot(cor_long, aes(Var1, Var2, fill = value)) +
         panel.grid = element_blank()
     )
 
+# Graphique d'exemple d'interaction entre le log-revenue et certains genres
+data_long <- variables %>%
+    pivot_longer(
+        cols = c(Action, Drama, Adventure),
+        names_to = "genre",
+        values_to = "indicatrice"
+    ) %>%
+    filter(indicatrice == 1)
 
+ggplot(data_long, aes(x = log_budget, y = log_revenue, color = genre)) +
+    geom_point() +
+    geom_smooth(method = "lm", se = FALSE)
 
 # --- Fin du bloc d'aide par l'IA ---
